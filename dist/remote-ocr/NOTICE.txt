@@ -1,0 +1,5 @@
+PP-OCRv4 mobile Chinese/English text detection and recognition models (PaddlePaddle Authors; RapidAI/RapidOCR ONNX distribution).
+Source: https://pypi.org/project/rapidocr-onnxruntime/1.4.4/
+Project and model license: https://github.com/RapidAI/RapidOCR/blob/main/python/MODEL_LICENSES.md
+Apache License, Version 2.0. The original ONNX models are compressed losslessly for distribution.
+The recognition character table is extracted from the published ONNX model metadata.

@@ -1,0 +1,114 @@
+{
+  "routes": {
+    "remote": {
+      "label": "遥控器",
+      "hint": "识别按钮、屏幕图标和模式",
+      "instruction": "请拍完整、清晰的遥控器正面，让按键文字和屏幕都可见。提问时会结合照片匹配对应的按键。",
+      "question": "这个图标是什么模式？",
+      "samples": ["cool", "dry"]
+    },
+    "printer": {
+      "label": "打印机",
+      "hint": "查看缺纸提示、指示灯和报错",
+      "instruction": "拍清打印机面板上的提示文字、指示灯或报错代码。",
+      "question": "面板提示装纸，我该检查哪里？",
+      "samples": ["printer"]
+    },
+    "washer": {
+      "label": "洗衣机",
+      "hint": "查看洗涤程序和故障代码",
+      "instruction": "拍清洗衣机的控制面板，确保程序名称或故障代码可见。",
+      "question": "屏幕上的故障代码是什么意思？",
+      "samples": ["washer"]
+    },
+    "router": {
+      "label": "路由器",
+      "hint": "查看面板指示灯和网口标识",
+      "instruction": "拍清路由器指示灯旁的标记，或补一张背面的接口照片。",
+      "question": "Internet 指示灯不亮代表什么？",
+      "samples": ["router"]
+    },
+    "monitor": {
+      "label": "显示器",
+      "hint": "查看无信号提示和输入源",
+      "instruction": "拍下显示器屏幕上的提示，尽量让报错文字完整可见。",
+      "question": "显示器提示无信号，先检查什么？",
+      "samples": ["monitor"]
+    },
+    "custom": {
+      "label": "自定义设备",
+      "hint": "上传其他设备，填写名称或直接识别",
+      "instruction": "先拍完整的设备。需要查型号或报错时，可以再补拍铭牌或面板。",
+      "question": "这是什么设备？面板上的提示是什么意思？",
+      "samples": []
+    }
+  },
+  "entries": {
+    "cool": {
+      "category": "空调遥控器",
+      "brand": "米家",
+      "label": "制冷模式",
+      "question": "这个图标是什么模式？",
+      "clues": ["液晶屏上显示雪花图标"],
+      "description": "制冷模式用于降低室内温度。",
+      "steps": ["需要切换模式时，按遥控器上的 MODE 键。"],
+      "sourceLabel": "小米官方帮助 · 切换运行模式",
+      "sourceUrl": "https://www.mi.com/global/support/faq/details/KA-579386/"
+    },
+    "dry": {
+      "category": "空调遥控器",
+      "brand": "米家",
+      "label": "除湿模式",
+      "question": "这个图标是什么模式？",
+      "clues": ["液晶屏上显示水滴图标"],
+      "description": "除湿模式用于降低空气湿度。",
+      "steps": ["需要切换模式时，按遥控器上的 MODE 键。"],
+      "sourceLabel": "小米官方帮助 · 切换运行模式",
+      "sourceUrl": "https://www.mi.com/global/support/faq/details/KA-579386/"
+    },
+    "washer": {
+      "category": "洗衣机",
+      "brand": "三星",
+      "label": "4C · 进水异常",
+      "question": "面板上显示 4C，是什么意思？",
+      "clues": ["滚筒式洗衣机", "显示屏上有 4C"],
+      "description": "三星资料中，4C 表示洗衣机检测到供水异常。",
+      "steps": ["确认进水水龙头已打开。", "查看外部进水软管有无折弯，并参考对应型号的说明书。"],
+      "sourceLabel": "三星官方支持 · 洗衣机 4C 或 4E 提示",
+      "sourceUrl": "https://www.samsung.com/uk/support/home-appliances/the-4e-error-is-displayed-on-the-panel-of-my-washing-machine-what-can-i-do/"
+    },
+    "printer": {
+      "category": "打印机",
+      "brand": "惠普",
+      "label": "Load Paper · 请装纸",
+      "question": "提示 Load Paper，我该怎么办？",
+      "clues": ["设备有进纸托盘", "面板显示 LOAD PAPER"],
+      "description": "屏幕提示设备需要纸张。惠普支持资料也列出了已有纸张但设备无法取纸的情况。",
+      "steps": ["查看进纸托盘是否有适合的纸张。", "若已装纸，按对应型号的资料检查纸张摆放和导纸板。"],
+      "sourceLabel": "惠普官方支持 · Load Paper 与取纸异常",
+      "sourceUrl": "https://support.hp.com/us-en/document/ish_10190192-10190206-16"
+    },
+    "router": {
+      "category": "路由器",
+      "brand": "TP-Link",
+      "label": "Internet 灯未亮",
+      "question": "Internet 灯不亮，先检查什么？",
+      "clues": ["设备有路由器天线", "Internet 指示位未亮"],
+      "description": "Internet 灯未亮的含义要结合型号。TP-Link 的支持资料建议先看 WAN 口的物理连接。",
+      "steps": ["查看连接光猫或上级设备的网线是否插在路由器的 WAN 口。", "再核对对应型号对指示灯的定义。"],
+      "sourceLabel": "TP-Link 官方支持 · Internet 指示灯未亮",
+      "sourceUrl": "https://www.tp-link.com/us/support/faq/2982/"
+    },
+    "monitor": {
+      "category": "显示器",
+      "brand": "戴尔",
+      "label": "No Signal · 无视频信号",
+      "question": "屏幕提示 No Signal，我该先查什么？",
+      "clues": ["带底座的显示器", "屏幕显示 NO SIGNAL"],
+      "description": "显示器当前没有收到可显示的视频信号。",
+      "steps": ["确认电脑已开机，视频线连接牢固。", "检查显示器的输入源是否为正在使用的 HDMI 或 DisplayPort 接口。"],
+      "sourceLabel": "戴尔官方支持 · 无画面与无信号",
+      "sourceUrl": "https://www.dell.com/support/contents/en-us/article/product-support/self-support-knowledgebase/monitor-screen-video/monitors-and-screens"
+    }
+  }
+}

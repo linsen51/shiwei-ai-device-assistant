@@ -1,0 +1,1 @@
+{"route": "device-check", "path": "device-models/device-check.onnx.gz", "size": 192, "classes": ["printer", "remote", "washer", "router", "monitor", "other", "document"]}

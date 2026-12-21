@@ -1,0 +1,274 @@
+{
+  "sources": {
+    "airTimer": ["美的使用说明书 · 遥控器定时", "https://assets.midea.com/ImageStore/109450/instructions/d230da2fce3aa3fc5f18dafb08c5b04c.pdf#page=7"],
+    "airCancel": ["LG 使用说明书 · 设置和取消定时", "https://media.us.lg.com/m/39a4c6fdae5b5bc3/original/OM_High-Eff_HSV5_MFL69491102-pdf.pdf#page=17"],
+    "airMode": ["小米官方帮助 · 空调运行模式", "https://www.mi.com/global/support/faq/details/KA-579386/"],
+    "airTemperature": ["LG 官方帮助 · 遥控器温度设置", "https://www.lg.com/cn/support/product-help/CT32003362-20153400174692"],
+    "paper": ["惠普官方支持 · Load Paper 与取纸异常", "https://support.hp.com/us-en/document/ish_10190192-10190206-16"],
+    "jam": ["惠普官方支持 · 打印机无法打印与卡纸排查", "https://support.hp.com/cn-zh/document/ish_14780635-14831702-16"],
+    "duplex": ["惠普官方支持 · 双面打印", "https://support.hp.com/cn-zh/document/ish_2830542-2562155-16"],
+    "printWifi": ["惠普官方支持 · 打印机 Wi-Fi 设置", "https://support.hp.com/cn-zh/document/ish_2755157-2519367-16?requestedDocId=ish_1780623-1698506-16&validated=true"],
+    "printOffline": ["惠普官方支持 · 打印机脱机排查", "https://support.hp.com/cn-zh/help/printer/printer-offline"],
+    "washPanel": ["三星官方支持 · 洗衣机控制面板", "https://www.samsung.com/au/support/home-appliances/washing-machine-control-panel-layout/"],
+    "washCycle": ["三星官方支持 · 洗衣机程序和设置", "https://www.samsung.com/us/support/answer/ANS10001016/"],
+    "washDelay": ["三星官方支持 · 预约结束功能", "https://www.samsung.com/uk/support/home-appliances/how-do-i-set-up-the-delay-end-function-on-my-washing-machine/"],
+    "washClean": ["三星官方支持 · 清洁洗衣机", "https://www.samsung.com/us/support/answer/ANS10003197/"],
+    "washInlet": ["三星官方支持 · 注水异常", "https://www.samsung.com/hk/support/home-appliances/what-to-do-when-my-washing-machine-does-not-fill-up-or-drain/"],
+    "washLock": ["三星官方支持 · 洗衣机童锁", "https://www.samsung.com/uk/support/home-appliances/how-do-i-switch-the-child-lock-on-my-samsung-washing-machine-on-and-off/"],
+    "wan": ["TP-Link 官方支持 · Internet 灯未亮", "https://www.tp-link.com/us/support/faq/2982/"],
+    "wifiPassword": ["TP-Link 官方帮助 · 更改 Wi-Fi 密码", "https://www.tp-link.com/us/blog/2855/how-to-change-your-wi-fi-password-without-reconnecting-every-smart-device/"],
+    "wifiJoin": ["TP-Link 官方支持 · 手机连接无线网络", "https://service.tp-link.com.cn/detail_article_566.html"],
+    "routerRestart": ["TP-Link 官方帮助 · 重启和复位说明", "https://www.tp-link.com/us/blog/2944/"],
+    "routerReset": ["TP-Link 官方支持 · 恢复出厂设置", "https://www.tp-link.com/zh-cn/support/faq/497/"],
+    "monitorSignal": ["戴尔官方支持 · 显示器无信号", "https://www.dell.com/support/contents/zh-cn/article/product-support/self-support-knowledgebase/monitor-screen-video/monitors-and-screens"],
+    "monitorInput": ["戴尔用户指南 · 选择显示器输入源", "https://dl.dell.com/manuals/all-products/esuprt_display_projector/esuprt_display/dell-sp2318h-monitor_user%27s-guide_zh-cn.pdf#page=39"],
+    "monitorBrightness": ["戴尔官方支持 · 亮度与对比度", "https://www.dell.com/support/kbdoc/zh-cn/000132335/%E5%A6%82%E4%BD%95%E5%9C%A8%E6%88%B4%E5%B0%94%E6%98%BE%E7%A4%BA%E5%99%A8%E4%B8%8A%E8%AE%BE%E7%BD%AE%E4%BA%AE%E5%BA%A6%E5%92%8C%E5%AF%B9%E6%AF%94%E5%BA%A6"],
+    "monitorResolution": ["微软官方支持 · 分辨率和缩放", "https://support.microsoft.com/zh-cn/windows/hardware/display-graphics/change-your-screen-resolution-and-layout-in-windows"],
+    "monitorRefresh": ["微软官方支持 · 更改刷新率", "https://support.microsoft.com/zh-cn/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows"]
+  },
+  "quick": {
+    "remote": ["timer", "timer_off", "mode"],
+    "printer": ["paper", "jam", "duplex"],
+    "washer": ["start", "spin", "delay"],
+    "router": ["wan", "password", "reboot"],
+    "monitor": ["signal", "input", "brightness"]
+  },
+  "unsupported": {
+    "all": "冒烟|冒火|烧焦|焦味|漏电|火花|起火",
+    "router": "破解|蹭网|入侵|(?:管理员|管理|后台|登录)密码",
+    "washer": "(?:5|五)[ce](?![a-z])"
+  },
+  "topics": {
+    "remote": {
+      "timer": {
+        "question": "空调怎么定时？",
+        "title": "空调定时开机或关机",
+        "description": "想让空调过一段时间自动停止，选「定时关」或 TIMER OFF。想让它稍后启动，选「定时开」或 TIMER ON。",
+        "steps": ["在遥控器上找「定时」或「TIMER」。有的遥控器把开机和关机做成两个独立的键。", "按遥控器上的提示设置时长或时刻，再确认屏幕上的定时开关标识。"],
+        "related": ["timer_off", "timer_on", "timer_cancel"],
+        "source": "airTimer",
+        "scope": "以带相应定时功能的空调遥控器为例。"
+      },
+      "timer_off": {
+        "question": "空调怎么定时关机？",
+        "title": "空调定时关机",
+        "description": "先找「定时关」或 TIMER OFF 键。遥控器只有一个「定时」键时，进入后选择「关」。",
+        "steps": ["让空调处于运行状态，遥控器对准空调，进入定时关机设置。", "如果遥控器用小时或分钟显示倒计时，把时间调到{delay}。如果显示当天的时钟时间，则设定希望关机的时刻。", "按该型号要求确认设置，再检查屏幕是否显示「定时关」或 OFF 标识。"],
+        "related": ["timer_cancel"],
+        "source": "airTimer",
+        "scope": "各型号的时间单位和确认键可能不同，可以对照完整面板或说明书。"
+      },
+      "timer_on": {
+        "question": "空调怎么定时开机？",
+        "title": "空调定时开机",
+        "description": "先找「定时开」或 TIMER ON 键。遥控器只有一个「定时」键时，进入后选择「开」。",
+        "steps": ["让空调处于待机状态，遥控器对准空调，进入定时开机设置。", "倒计时型遥控器设为{delay}。时钟型遥控器设定实际开机时刻。", "按该型号要求确认，再查看屏幕上的「定时开」或 ON 标识。"],
+        "related": ["timer_cancel"],
+        "source": "airTimer",
+        "scope": "各型号的时间单位和确认键可能不同，可以对照完整面板或说明书。"
+      },
+      "timer_cancel": {
+        "question": "怎么取消空调定时？",
+        "title": "取消空调定时",
+        "description": "打开已经设置的定时项目，找到「取消」、CANCEL 或 SET/CANCEL。",
+        "steps": ["先看屏幕上亮的是「定时开」还是「定时关」，进入对应的定时设置。", "按对应机型的取消键或选择取消定时。", "确认相应的 ON 或 OFF 定时标识消失。"],
+        "source": "airCancel",
+        "scope": "以带取消功能的遥控器为例。查清机型后再选择对应的取消方法。"
+      },
+      "mode": {
+        "question": "怎么切换空调模式？",
+        "title": "切换空调运行模式",
+        "description": "按「模式」或 MODE，观察遥控器屏幕上的模式名称或图标。",
+        "steps": ["要降温，选择「制冷」。部分机型用雪花标记。要除湿，选择「除湿」或水滴图标。", "需要制热时，查看机型是否具备制热，再从模式列表选择「制热」。"],
+        "source": "airMode",
+        "scope": "可用模式以空调型号和遥控器的实际显示为准。"
+      },
+      "temperature": {
+        "question": "空调温度怎么调？",
+        "title": "调整空调设定温度",
+        "description": "通常用遥控器上的温度加减键或上下箭头修改设定温度。",
+        "steps": ["选好制冷或制热等支持调温的模式。", "按温度「＋」或「－」，观察遥控器屏幕上的设定温度变化。"],
+        "source": "airTemperature",
+        "scope": "以支持温度调节的模式为例。可调范围依机型和模式而定。"
+      }
+    },
+    "printer": {
+      "paper": {
+        "question": "打印机提示缺纸怎么办？",
+        "title": "检查纸盒和装纸",
+        "description": "Load Paper 或缺纸提示出现时，先查看打印作业选中的纸盒和纸张规格。",
+        "steps": ["把机型支持的平整纸张装入所选纸盒，使导纸板贴住纸张边缘。", "在打印设置和打印机面板核对纸型和尺寸，按面板提示继续，再试打一页。", "纸盒有纸仍然提示缺纸时，参考该型号的无法取纸排查。"],
+        "source": "paper",
+        "scope": "参考惠普 2300 / 3300 系列的装纸排查，纸盒和规格以机型为准。"
+      },
+      "jam": {
+        "question": "打印机卡纸怎么处理？",
+        "title": "按机型排查打印机卡纸",
+        "description": "先取消打印作业，再看面板有没有标出卡纸位置。",
+        "steps": ["按对应型号的清除卡纸指南操作，先查看进纸盒和出纸口等可见位置。", "遇到纸张卡在内部、拉动有阻力或纸张已经撕破时，停下并核对该型号的取纸步骤。", "排查后关好盖板，重新装纸并试打一页。"],
+        "source": "jam",
+        "scope": "取纸方向和可开启的检修盖因机型而异。"
+      },
+      "duplex": {
+        "question": "打印机怎么双面打印？",
+        "title": "开启双面打印",
+        "description": "在电脑的打印对话框中，选择对应的打印机，再打开它的打印设置。",
+        "steps": ["找「双面打印」或「打印纸张两面」。普通竖排文件可以先试「长边翻转」。", "如果设置里提供手动双面，先打印第一面，再按驱动提示的方向放回纸张。", "先用一张测试页确认翻页方向。"],
+        "source": "duplex",
+        "scope": "以惠普打印机的 Windows 设置为例。自动双面能力依机型、纸张和驱动而定。"
+      },
+      "wifi": {
+        "question": "打印机怎么连 Wi-Fi？",
+        "title": "把打印机连到 Wi-Fi",
+        "description": "支持无线的打印机可以通过面板上的无线设置向导，或用厂家应用配网。",
+        "steps": ["确认当前使用的无线网络和密码，在打印机上打开无线设置。", "选择自己的网络并输入密码。面板没有向导时，按该型号的厂家应用配网步骤操作。", "连接后，将手机或电脑接入同一个网络，再添加打印机并试打。"],
+        "source": "printWifi",
+        "scope": "以支持无线连接的惠普家用机型为例。部分型号只支持特定频段。"
+      },
+      "offline": {
+        "question": "电脑显示打印机脱机怎么办？",
+        "title": "检查打印机脱机状态",
+        "description": "电脑显示脱机时，先检查打印机是否开机、连接方式是否正确。",
+        "steps": ["USB 打印机核对电脑与打印机之间的线。无线打印机核对两端是否接入同一网络。", "在系统的打印机设置中打开正确的打印队列，查看有没有暂停、脱机或卡住的旧作业。", "恢复连接后试打一页。状态持续异常时，使用厂商提供的排查方法。"],
+        "source": "printOffline",
+        "scope": "驱动和系统版本不同，打印队列的入口名称可能不同。"
+      }
+    },
+    "washer": {
+      "start": {
+        "question": "洗衣机怎么启动或暂停？",
+        "title": "启动或暂停洗衣程序",
+        "description": "放好衣物并关好门盖后，按电源，选合适的程序，再按「开始／暂停」。",
+        "steps": ["根据衣物选程序，核对面板上的程序名称后开始。", "要暂停时按「开始／暂停」。需要开门时，等机器停稳且门锁指示解除。", "继续洗时，关好门盖后按该机型面板上的继续或开始键。"],
+        "source": "washPanel",
+        "scope": "部分机型的开始键需要长按，面板上可能标有提示。"
+      },
+      "spin": {
+        "question": "洗衣机怎么只脱水？",
+        "title": "选择单脱水",
+        "description": "在程序列表中找「单脱水」、Spin Only 或同类功能。",
+        "steps": ["把衣物放匀并关好门盖。", "选「单脱水」，按衣物洗护标签和机型支持的范围选转速，再按「开始」。", "只有「漂洗＋脱水」等选项时，先核对说明书，看是否支持单独脱水。"],
+        "source": "washCycle",
+        "scope": "单脱水的程序名和选择方式因机型而异。"
+      },
+      "delay": {
+        "question": "洗衣机怎么预约？",
+        "title": "设置洗衣预约",
+        "description": "先找「预约」、「延时开始」或 Delay End，确认屏幕上的时间表示开始还是结束。",
+        "steps": ["先放好衣物、关好门，再选洗涤程序。", "如果面板标注 Delay End，设置的是从现在到洗完的时间。延时开始机型则设置从现在到开洗的时间。", "按面板提示确认预约，查看屏幕是否保留预约标识。"],
+        "source": "washDelay",
+        "scope": "三星 Delay End 是预约结束的示例，其他机型需核对面板或说明书。"
+      },
+      "clean": {
+        "question": "洗衣机怎么用筒清洁？",
+        "title": "运行筒清洁程序",
+        "description": "先把筒里的衣物全部拿出来，在程序列表找「筒清洁」、Self Clean 或 Pure Cycle。",
+        "steps": ["让洗衣筒保持空置，关好门盖。", "选对应的筒清洁程序，再按「开始」。处理清洁剂时，以该型号的用量和适用说明为准。"],
+        "source": "washClean",
+        "scope": "以具备筒清洁程序的机型为例，程序名依机型而异。"
+      },
+      "inlet": {
+        "question": "洗衣机不进水怎么检查？",
+        "title": "检查洗衣机进水",
+        "description": "洗衣机不进水时，先检查供水。三星部分机型的 4C 或 4E 表示供水异常。",
+        "steps": ["确认洗衣机的进水龙头已经打开。", "查看机外进水软管是否被压住或折弯。", "如果是其他品牌或代码，请先查铭牌型号和完整代码，再用对应说明书核对。"],
+        "source": "washInlet",
+        "scope": "4C／4E 的含义按三星官方资料说明。"
+      },
+      "lock": {
+        "question": "洗衣机怎么解除童锁？",
+        "title": "操作洗衣机童锁",
+        "description": "先确认面板上显示的是「童锁」图标，再查看印在按键旁的组合标识。",
+        "steps": ["按当前机型的面板或说明书找出标注的组合键和长按时间。", "按对应方式切换童锁，查看图标变化。部分机型也可以从设置菜单调整。"],
+        "source": "washLock",
+        "scope": "解锁组合键因机型而异。门锁灯还可能表示洗衣程序运行中的正常锁定。"
+      }
+    },
+    "router": {
+      "wan": {
+        "question": "路由器连不上网先查哪里？",
+        "title": "检查路由器外网连接",
+        "description": "已经连上 Wi-Fi 却打不开网页时，先看路由器的 WAN 或 Internet 指示灯。",
+        "steps": ["核对光猫或上级设备的网线是否连接到路由器的 WAN／Internet 口。", "确认接头插牢，观察该型号的 Internet 指示灯，并用另一台设备看看是否同样上不了网。", "多台设备均受影响时，查看光猫状态或向宽带服务商核查线路。"],
+        "source": "wan",
+        "scope": "以带 WAN／Internet 口的路由器为例，指示灯含义以型号资料为准。"
+      },
+      "password": {
+        "question": "怎么改家里的 Wi-Fi 密码？",
+        "title": "更改 Wi-Fi 密码",
+        "description": "用已连接这台路由器的设备，访问该型号标明的管理入口。",
+        "steps": ["用已有管理账号登录，在「无线设置」或「Wi-Fi 设置」中选择要修改的无线网络。", "修改无线密码并保存。设备会短暂断开，把手机、电脑等用新密码重新连接。"],
+        "source": "wifiPassword",
+        "scope": "管理入口和菜单随型号变化。这里的密码用于连接 Wi-Fi。"
+      },
+      "join": {
+        "question": "手机怎么连接路由器 Wi-Fi？",
+        "title": "连接路由器的无线网络",
+        "description": "在手机或电脑上打开 Wi-Fi，从列表中选你自己的无线网络名称。",
+        "steps": ["输入当前使用的无线密码。首次配置时，可按该机型说明核对机身标签上的默认网络。", "等设备显示已连接，再试着打开一个网页。刚改过密码时，可先忘记这条网络，再用新密码连接。"],
+        "source": "wifiJoin",
+        "scope": "手机系统的无线设置菜单名称可能不同。"
+      },
+      "reboot": {
+        "question": "路由器怎么重启？",
+        "title": "重新启动路由器",
+        "description": "可用管理页面上的「重启」，或按对应机型的电源操作指引重新上电。",
+        "steps": ["正在使用网络的设备会短暂掉线。选择「重启」后等指示灯恢复稳定。", "重新连上原来的 Wi-Fi，然后测试是否可以打开网页。"],
+        "source": "routerRestart",
+        "scope": "正常重启会保留已设置的无线名称和密码。"
+      },
+      "reset": {
+        "question": "路由器怎么恢复出厂设置？",
+        "title": "核对路由器恢复出厂设置",
+        "description": "恢复出厂设置会清除已有的上网参数、无线名称和密码，需要重新配网。",
+        "steps": ["确认路由器的完整型号，备好宽带配网信息，再看对应的官方复位说明。", "在型号说明中核对复位位置、按键时长或管理页面入口。开机后按该机型的首次设置流程配网。"],
+        "related": ["reboot"],
+        "source": "routerReset",
+        "scope": "若只是暂时上不了网，可以先走「重新启动路由器」的步骤。"
+      }
+    },
+    "monitor": {
+      "signal": {
+        "question": "显示器无信号先查什么？",
+        "title": "排查显示器无信号",
+        "description": "先确认电脑或主机已开机，再核对视频线和显示器当前选中的输入口。",
+        "steps": ["查看视频线两端，确认分别插在电脑的输出口和显示器的输入口。", "打开显示器的「输入源」菜单，选择实际接线的 HDMI、DP 或对应编号。", "仍然无画面时，可用一根可用的同规格线或另一台设备交叉验证。"],
+        "related": ["input"],
+        "source": "monitorSignal",
+        "scope": "以电脑外接显示器为例。输入口和菜单名称因设备而异。"
+      },
+      "input": {
+        "question": "显示器怎么切换输入源？",
+        "title": "切换显示器输入源",
+        "description": "用显示器机身的菜单键或摇杆，打开「输入源」或 Input。",
+        "steps": ["看清视频线接入的端口标记，例如 HDMI 1、HDMI 2 或 DP。", "在输入源菜单选同名选项，确认后等待画面出现。"],
+        "source": "monitorInput",
+        "scope": "以有屏上菜单的外接显示器为例。机身按键位置需对照型号。"
+      },
+      "brightness": {
+        "question": "显示器怎么调亮度？",
+        "title": "调节显示器亮度",
+        "description": "在外接显示器的机身菜单中打开「亮度／对比度」。",
+        "steps": ["用机身按钮或摇杆进入屏上菜单。", "选择「亮度」，边看画面边调整到舒适的程度。部分模式下亮度项可能锁定，可以查看机型说明。"],
+        "source": "monitorBrightness",
+        "scope": "不同机型的按键位置和菜单名称可能不同。"
+      },
+      "resolution": {
+        "question": "怎么改显示器分辨率？",
+        "title": "在 Windows 调整分辨率",
+        "description": "打开「设置 → 系统 → 显示」，先选要调整的那台显示器。",
+        "steps": ["找到「显示分辨率」，选择适合屏幕的选项，可以先试标有「推荐」的分辨率。", "画面显示正常后保留更改。文本过小时，可以从同页的「缩放」调大。"],
+        "source": "monitorResolution",
+        "scope": "以 Windows 的显示设置为例。可选分辨率与显示器、接口和显卡有关。"
+      },
+      "refresh": {
+        "question": "显示器怎么调刷新率？",
+        "title": "在 Windows 调整刷新率",
+        "description": "打开「设置 → 系统 → 显示 → 高级显示」，选择要改的显示器。",
+        "steps": ["在「选择刷新率」中选择这台显示器当前支持的频率。", "高刷新率没出现在列表里时，先核对所用分辨率、连接接口和线缆的规格。"],
+        "source": "monitorRefresh",
+        "scope": "以 Windows 的高级显示设置为例。可选刷新率受整条连接链路影响。"
+      }
+    }
+  }
+}
