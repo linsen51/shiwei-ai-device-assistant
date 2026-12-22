@@ -44,11 +44,26 @@ h1 { font-size: clamp(1.8rem, 4.6vw, 2.7rem); font-weight: 750; letter-spacing: 
   border: 1px solid #ccdafa; border-radius: 16px; background: #edf3ff;
 }
 .home-shortcuts .home-example { margin-bottom: 0; }
+#home-example { grid-column: 1 / -1; }
 .home-example img { display: block; border-radius: 10px; object-fit: cover; object-position: 50% 57%; }
 .home-example h2 { font-size: 1.12rem; }
 .home-example p { margin-top: 4px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
 .home-example .primary-button { white-space: nowrap; text-decoration: none; }
 .home-ocr { background: #edf4fc; border-color: #cbdced; }
+.home-auto { background: #e7eefc; border-color: #bfcdf1; }
+.auto-shortcut-art {
+  width: 88px; height: 78px; border: 1px solid #bfcdea; border-radius: 11px;
+  background: #fff; display: grid; place-items: center; color: var(--blue);
+}
+.auto-shortcut-art span {
+  width: 42px; height: 38px; position: relative; border: 2px solid currentColor; border-radius: 9px;
+}
+.auto-shortcut-art span::before {
+  content: ""; position: absolute; inset: 7px; border: 1px dashed #7b96dc; border-radius: 3px;
+}
+.auto-shortcut-art span::after {
+  content: ""; position: absolute; height: 2px; left: 3px; right: 3px; top: 50%; background: currentColor;
+}
 .ocr-shortcut-art { width: 88px; height: 78px; border: 1px solid #becdea; border-radius: 11px; background: #fff; color: var(--blue); display: flex; justify-content: center; align-items: center; gap: 5px; }
 .ocr-shortcut-art span { font-size: 32px; font-weight: 750; line-height: 1; }
 .ocr-shortcut-art small { align-self: end; margin-bottom: 19px; font-size: 14px; font-weight: 650; }
@@ -186,6 +201,17 @@ textarea::placeholder, input::placeholder { color: #65758d; }
 .panel-options button[aria-pressed="true"] { color: var(--blue); border-color: var(--blue); background: var(--pale); }
 .result-actions { margin-top: 16px; }
 .result-actions p { margin-top: 5px; font-size: .88rem; }
+.auto-route-actions { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 15px; }
+.auto-route-actions .flow-buttons { margin-top: 0; }
+.auto-route-actions .flow-buttons button { white-space: normal; }
+.auto-category-options { display: grid; gap: 8px; margin-top: 12px; }
+.auto-route-actions summary { color: var(--blue); font-size: .94rem; font-weight: 650; cursor: pointer; }
+.auto-category-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 43px; width: 100%; text-align: left;
+}
+.auto-category-option span:last-child { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.auto-category-option:hover { border-color: var(--blue); background: #f5f8ff; }
 .answer-list { margin: 0; padding-left: 1.4em; color: #3f506e; overflow-wrap: anywhere; }
 .answer-list li + li { margin-top: 3px; }
 .heard { margin-top: 13px; font-size: .9rem; overflow-wrap: anywhere; }
@@ -256,7 +282,7 @@ fieldset { padding: 0; border: 0; margin: 0; }
   .training-entry { align-items: flex-start; flex-direction: column; }
   .home-example { grid-template-columns: 82px minmax(0, 1fr); gap: 11px; padding: 11px; }
   .home-example img { width: 82px; height: 70px; }
-  .ocr-shortcut-art { width: 82px; height: 70px; }
+  .ocr-shortcut-art, .auto-shortcut-art { width: 82px; height: 70px; }
   .home-example .primary-button { grid-column: 1 / -1; justify-self: stretch; }
   .ocr-metric { padding: 12px; }
 }

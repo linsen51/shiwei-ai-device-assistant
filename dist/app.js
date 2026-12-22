@@ -20,6 +20,13 @@ const samples = new Map();
 const sampleButtons = [];
 const standalone = Boolean(get("embedded-guide"));
 const idleAction = "开始识别";
+const autoDevice = {
+  label: "智能识别",
+  instruction: "上传一张完整的设备照片，也可以先输入或说出想完成的操作。确认设备类型后即可继续查询。",
+  samples: [],
+  question: "我想让空调两个小时后自动关机",
+};
+const autoExampleRoute = "remote";
 
 let guide;
 let directModel;
@@ -89,6 +96,9 @@ function showEmpty() {
   get("remote-panel-check").hidden = true;
   get("device-review-actions").hidden = true;
   get("printer-recheck-panel").hidden = true;
+  const autoActions = get("auto-route-actions");
+  autoActions.hidden = true;
+  autoActions.replaceChildren();
 }
 
 function showResult(result) {
@@ -107,10 +117,12 @@ function showResult(result) {
   if (result.image && (result.highlights?.length || result.showPanelImage)) {
     const canvas = get("detection-image");
     const marked = Boolean(result.highlights?.length);
-    canvas.setAttribute("aria-label", marked ? "照片中识别到的遥控器按键文字" : "照片中的遥控器面板区域");
+    canvas.setAttribute("aria-label", result.deviceText ? "照片中读取到的设备提示文字"
+      : marked ? "照片中识别到的遥控器按键文字" : "照片中的遥控器面板区域");
     canvas.classList.add("panel-ocr-image");
     canvas.hidden = !window.shiweiRemotePanel.draw(canvas, result.image, result.highlights || [], result.anchors);
-    panelCaption.textContent = marked ? "蓝框标记照片中识别到的相关按键文字。" : "照片中的相关面板区域。";
+    panelCaption.textContent = result.deviceText ? "蓝框标记照片中读取到的提示文字。"
+      : marked ? "蓝框标记照片中识别到的相关按键文字。" : "照片中的相关面板区域。";
     panelCaption.hidden = canvas.hidden;
   }
   fillList("clues", "clues-group", result.clues);
@@ -132,7 +144,7 @@ function showResult(result) {
   const printerAction = get("printer-guide-result");
   printerAction.hidden = activeRoute !== "printer" || reference?.url !== guide.entries.printer.sourceUrl;
   printerAction.dataset.model = result.model || "";
-  get("result-actions").hidden = engine !== "cloud" ||
+  get("result-actions").hidden = activeRoute === "auto" || engine !== "cloud" ||
     !(result.status === "need_photo" || (result.status === "recognized" && !result.model));
   get("result-photo").textContent = result.status === "recognized" ? "补拍铭牌并识别" : "补图并识别";
   get("answer-details").hidden = false;
@@ -143,10 +155,18 @@ function showResult(result) {
   }
 }
 
+function looksLikeDocument(guess) {
+  return guess.documentScore >= .48 || (guess.route === "document" && guess.score >= .36);
+}
+
+function strongCategory(guess) {
+  return guess.score >= .72 && guess.lead >= .23;
+}
+
 function showDeviceReview(photo, selectedRoute, guess) {
-  const looksLikeDocument = guess.documentScore >= .48 || (guess.route === "document" && guess.score >= .36);
-  const unrelated = (guess.route === "other" && guess.score >= .78) || looksLikeDocument;
-  const suggestedRoute = !unrelated && guess.score >= .72 && guess.lead >= .23 && guess.route !== selectedRoute &&
+  const documentLike = looksLikeDocument(guess);
+  const unrelated = (guess.route === "other" && guess.score >= .78) || documentLike;
+  const suggestedRoute = !unrelated && strongCategory(guess) && guess.route !== selectedRoute &&
     Object.hasOwn(guide.routes, guess.route) ? guess.route : "";
   const selected = guide.routes[selectedRoute].label;
   const suggested = guide.routes[suggestedRoute]?.label;
@@ -155,19 +175,163 @@ function showDeviceReview(photo, selectedRoute, guess) {
   switchButton.hidden = !suggested;
   switchButton.textContent = suggested ? "带照片去" + suggested + "识别" : "";
   get("device-review-continue").hidden = unrelated;
-  get("device-review-ocr").hidden = !looksLikeDocument;
+  get("device-review-ocr").hidden = !documentLike;
   get("device-review-replace").hidden = !unrelated;
   get("device-review-actions").hidden = false;
   showResult({
     status: "review",
-    title: looksLikeDocument ? "这张图更像文档或截图"
+    title: documentLike ? "这张图更像文档或截图"
       : unrelated ? "未确认到支持的设备"
         : suggested ? "照片更像" + suggested : "暂时无法确认是" + selected,
-    description: looksLikeDocument ? "可以转到图片文字识别，读取文档或截图中的文字。"
+    description: documentLike ? "可以转到图片文字识别，读取文档或截图中的文字。"
       : unrelated ? "请换成能看见设备外观的实拍照片。"
       : suggested ? "当前选的是" + selected + "。可以带着这张照片切换设备入口。"
       : "试着补拍清楚的整机照片，或按你选定的类别尝试检测。",
   });
+}
+
+function openAutoRoute(photo, route, reviewed = false) {
+  if (activeRoute !== "auto" || currentPhoto !== photo || ask.disabled) return;
+  photoForRoute = { route, photo, reviewed, question: question.value.trim() };
+  location.hash = route;
+}
+
+function renderAutoActions(photo, guess, recommended, documentLike, other) {
+  const container = get("auto-route-actions");
+  const main = document.createElement("div");
+  main.className = "flow-buttons";
+  const button = (label, action, primary = false) => {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = primary ? "primary-button" : "secondary-button";
+    element.textContent = label;
+    element.addEventListener("click", action);
+    return element;
+  };
+
+  if (documentLike) {
+    main.append(button("转到图片文字识别", () => openAutoRoute(photo, "ocr"), true));
+  } else {
+    if (recommended) main.append(button("进入" + guide.routes[recommended].label + "助手", () => openAutoRoute(photo, recommended), true));
+    else if (other) main.append(button("使用自定义设备", () => openAutoRoute(photo, "custom"), true));
+    main.append(button("读取图中文字", () => openAutoRoute(photo, "ocr")));
+    if (photo.file) main.append(button("标注这张照片", () => {
+      if (ask.disabled || photo !== currentPhoto) return;
+      photoForRoute = { route: "training", photo, trainingTarget: recommended || "custom" };
+      location.hash = "training";
+    }));
+  }
+  main.append(button("更换照片", () => { if (!ask.disabled) fileInput.click(); }));
+  container.replaceChildren(main);
+
+  if (!documentLike) {
+    const details = document.createElement("details");
+    details.open = !recommended && !other;
+    const summary = document.createElement("summary");
+    summary.textContent = recommended || other ? "更正设备类别" : "选择与你实物一致的设备类别";
+    const options = document.createElement("div");
+    options.className = "auto-category-options";
+    options.setAttribute("role", "group");
+    options.setAttribute("aria-label", "设备类别候选");
+    for (const item of guess.ranked) {
+      if (!deviceModels[item.route] || !guide.routes[item.route] || item.route === recommended) continue;
+      const option = button("", () => openAutoRoute(photo, item.route, true));
+      option.classList.add("auto-category-option");
+      const name = document.createElement("span");
+      name.textContent = guide.routes[item.route].label;
+      const confidence = document.createElement("span");
+      confidence.textContent = "置信度 " + Math.round(item.score * 100) + "%";
+      option.append(name, confidence);
+      options.append(option);
+    }
+    if (!other) {
+      options.append(button("其他设备（自定义）", () => openAutoRoute(photo, "custom")));
+    }
+    const note = document.createElement("p");
+    note.className = "field-help";
+    note.textContent = "类别置信度来自模型估计，请结合实物核对。";
+    details.append(summary, options, note);
+    container.append(details);
+  }
+  container.hidden = false;
+}
+
+function showAutoResult(photo, guess, scan) {
+  const documentLike = looksLikeDocument(guess);
+  const other = guess.route === "other" && guess.score >= .78;
+  const boxes = scan?.detections?.boxes || [];
+  const recommended = !documentLike && !other && boxes.length ? scan.route : "";
+  const suggested = guide.routes[guess.route]?.label;
+  const score = Math.round((documentLike ? guess.documentScore : guess.score) * 100);
+  const canvas = get("detection-image");
+  if (recommended) {
+    canvas.setAttribute("aria-label", "智能识别得到的候选设备检测框");
+    window.shiweiYolo.draw(canvas, scan.detections);
+    canvas.hidden = false;
+  }
+  showResult({
+    status: recommended ? "recognized" : "review",
+    label: recommended ? "设备类型建议" : documentLike ? "图片内容判断" : "待确认",
+    title: documentLike ? "这张图更像文档或截图" : recommended ? "照片更像" + suggested
+      : other ? "暂未识别到内置设备类别" : "请选择设备类别",
+    description: documentLike ? "文档类别置信度 " + score + "%。可以直接读取这张图片里的文字。"
+      : recommended ? "类别模型置信度 " + score + "%，定位模型检测到 " + boxes.length + " 个候选目标。请核对照片上的框，确认后进入助手。"
+        : other ? "可以使用自定义设备入口，或查看其他候选类别。"
+          : suggested && strongCategory(guess) ? "照片外观更像" + suggested + "，暂未找到可靠的定位框。请核对类别或更换照片。"
+            : "分类结果存在不确定性，请选择正确的设备类别或重新拍摄。",
+    clues: boxes.map(box => box.label + " · 定位置信度 " + Math.round(box.score * 100) + "%"),
+  });
+  renderAutoActions(photo, guess, recommended, documentLike, other);
+}
+
+async function runAutoRecognition() {
+  const photo = currentPhoto;
+  const categoryModel = deviceModels["device-check"];
+  if (!photo) return status("请先上传设备照片，或试用实拍示例。", true);
+  if (!categoryModel) return status("设备类别模型文件缺失，请重新打开完整识维。", true);
+
+  showEmpty();
+  const request = new AbortController();
+  const timeout = setTimeout(() => request.abort("timeout"), 90000);
+  lockQuery(request, "正在识别…");
+  status("正在本机判断照片的设备类别。");
+  let guess;
+  try {
+    guess = photo.categoryGuess ??= await window.shiweiYolo.identifyCategory(categoryModel, photo.data);
+    if (request.signal.aborted) return;
+    const model = deviceModels[guess.route];
+    let scan;
+    if (!looksLikeDocument(guess) && strongCategory(guess) && model && guide.routes[guess.route]) {
+      status("正在使用" + model.name + "定位候选设备。");
+      const threshold = Number(model.threshold);
+      const detections = await window.shiweiYolo.detect(model, photo.data, threshold, request.signal);
+      if (request.signal.aborted) return;
+      scan = { route: guess.route, model, threshold, detections };
+      photo.autoDetection = scan;
+    }
+    showAutoResult(photo, guess, scan);
+    status();
+  } catch (error) {
+    if (!request.signal.aborted) {
+      if (guess) {
+        showAutoResult(photo, guess);
+        status("类别判断已完成，定位模型暂时无法运行。仍可选择设备类别继续。", true);
+      } else {
+        status("类别识别失败，请检查模型文件或重新上传照片。", true);
+      }
+      console.warn("Automatic device recognition:", error);
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (pendingQuery === request) {
+      if (request.signal.reason === "timeout") {
+        if (guess) showAutoResult(photo, guess);
+        status("模型识别超时，请重试或手动选择设备类别。", true);
+      }
+      pendingQuery = null;
+      unlockQuery();
+    }
+  }
 }
 
 function showYoloResult(detections, model, categoryUncertain = false) {
@@ -322,7 +486,7 @@ function drawAppliance(ctx, round, id) {
 
 function photoChanged(photo) {
   currentPhoto = photo;
-  if (!explicitEngine) applyEngine(photo && !photo.sample && modelFor() ? "yolo" : "demo");
+  if (activeRoute !== "auto" && !explicitEngine) applyEngine(photo && !photo.sample && modelFor() ? "yolo" : "demo");
   preview.hidden = !photo;
   if (photo) preview.src = photo.data;
   else preview.removeAttribute("src");
@@ -370,16 +534,87 @@ function refreshSubmit(micBusy = false) {
   ask.disabled = disabled;
   identifyPhoto.disabled = disabled;
   identifyPhoto.hidden = !currentPhoto || !operation;
-  if (!pendingQuery) ask.textContent = operation ? "查询操作" : idleAction;
+  if (!pendingQuery) ask.textContent = activeRoute === "auto" ? "开始智能识别" : operation ? "查询操作" : idleAction;
+  get("auto-route-actions").querySelectorAll("button").forEach(button => { button.disabled = disabled; });
 }
 
 question.addEventListener("input", () => refreshSubmit());
+
+function panelOperationResult(route, text, result, inspection) {
+  const matches = window.shiweiOperations.panelEvidence(route, inspection.lines);
+  const match = result.topic ? matches.find(item => item.topic === result.topic)
+    : matches.length === 1 ? matches[0] : null;
+  const readable = inspection.lines.filter(line => line.confidence >= .78).slice(0, 5);
+  const highlights = match?.lines || readable;
+  const evidence = highlights.map(line => "读到「" + line.text + "」 · 文字置信度 " + Math.round(line.confidence * 100) + "%");
+  const photoEvidence = highlights.length ? { image: inspection.image, highlights, anchors: highlights, clues: evidence, deviceText: true } : {};
+  if (match) {
+    const answer = window.shiweiOperations.answer(route, text, match.topic);
+    return { ...answer, ...photoEvidence, label: "照片提示匹配",
+      reference: { ...answer.reference, note: answer.reference.note + " 请核对设备品牌、型号及面板上的实际提示。" } };
+  }
+  if (result.topic) {
+    return { ...result, ...photoEvidence, label: "离线通用参考",
+      reference: { ...result.reference, note: result.reference.note + " 照片中的文字未能确认这一提示，请核对实物后使用说明。" } };
+  }
+  return { ...result, ...photoEvidence, label: readable.length ? "面板文字已读取" : "需要补拍",
+    title: matches.length > 1 ? "发现多个候选提示" : readable.length ? "请核对设备提示" : "未读到清晰的提示文字",
+    description: matches.length > 1 ? "请选择与实际显示内容一致的操作问题。"
+      : readable.length ? "已读取部分文字，暂时没有足够的资料确认具体含义。请补充设备型号或错误代码。"
+        : "请靠近设备屏幕重新拍摄，确保报错文字清晰完整。",
+    questions: matches.length > 1 ? window.shiweiOperations.list(route, matches.map(item => item.topic)) : result.questions,
+  };
+}
+
+async function showPanelOperation(route, text, result, photo) {
+  const display = inspection => showResult(panelOperationResult(route, text, result, inspection));
+  if (photo.panelInspection) {
+    display(photo.panelInspection);
+    status();
+    return;
+  }
+  const request = new AbortController();
+  const timeout = setTimeout(() => request.abort("timeout"), 90000);
+  lockQuery(request, "读取面板中…");
+  status("正在本机读取设备面板的提示文字，并核对已收录的操作资料。");
+  try {
+    const image = new Image();
+    image.src = photo.remoteData || photo.data;
+    await image.decode();
+    const inspection = await window.shiweiRemotePanel.inspectDocument(image, request.signal);
+    if (request.signal.aborted || currentPhoto !== photo) return;
+    photo.panelInspection = { image, ...inspection };
+    display(photo.panelInspection);
+    status();
+  } catch (error) {
+    if (!request.signal.aborted && currentPhoto === photo) {
+      console.warn("Device panel OCR:", error);
+      display({ lines: [] });
+      status("面板文字识别未完成，请补拍后重试。", true);
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (pendingQuery === request) {
+      if (request.signal.reason === "timeout") {
+        display({ lines: [] });
+        status("面板识别超时，请重试或换一张清晰的照片。", true);
+      }
+      pendingQuery = null;
+      unlockQuery();
+    }
+  }
+}
 
 async function showOperation(text, topic) {
   if (pendingQuery) return;
   showEmpty();
   const result = window.shiweiOperations.answer(activeRoute, text, topic);
   const photo = currentPhoto;
+  if (photo && !photo.sample && (window.shiweiOperations.isPanelQuestion(activeRoute, text) ||
+      (topic && photo.panelInspection && window.shiweiOperations.panelEvidence(activeRoute, photo.panelInspection.lines).some(item => item.topic === topic)))) {
+    await showPanelOperation(activeRoute, text, result, photo);
+    return;
+  }
   if (activeRoute !== "remote" || !result.topic || !photo || photo.sample) {
     if (activeRoute === "remote" && result.topic) {
       result.label = "离线通用参考";
@@ -512,8 +747,8 @@ async function selectImage(file, kind = "device") {
         if (previousSample?.question === question.value) question.value = "";
         if (currentPhoto) clearContext();
         const photo = { data, file };
-        if (activeRoute === "remote") {
-          // Keep a sharper copy for reading small button lettering. The existing
+        if (activeRoute !== "custom") {
+          // Keep a sharper copy for reading small panel lettering. The existing
           // preview and cloud/detection upload retain their original size limit.
           const ocrScale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
           canvas.width = Math.max(1, Math.round(bitmap.width * ocrScale));
@@ -524,7 +759,8 @@ async function selectImage(file, kind = "device") {
           photo.remoteData = canvas.toDataURL("image/jpeg", .96);
         }
         photoChanged(photo);
-        if (activeRoute === "remote" && engine !== "cloud") status("已上传遥控器照片。输入操作问题即可识别照片按键并匹配说明书。");
+        if (activeRoute === "auto") status("已上传照片，点击「开始智能识别」。也可以先输入你想完成的操作。");
+        else if (activeRoute === "remote" && engine !== "cloud") status("已上传遥控器照片。输入操作问题即可识别照片按键并匹配说明书。");
         else if (engine === "demo") offerPhotoModels("已上传设备照片。可选择在线识别或自训模型。");
         else if (engine === "yolo" && modelFor()) status("当前使用「" + modelFor().name + "」。点击「开始识别」检测照片。");
         else status();
@@ -618,7 +854,7 @@ async function prepareAudio(blob, isCurrent) {
   audioUrl = URL.createObjectURL(wave);
   get("audio-preview").src = audioUrl;
   get("voice-preview").hidden = false;
-  get("send-recording-option").hidden = engine !== "cloud";
+  get("send-recording-option").hidden = activeRoute === "auto" || engine !== "cloud";
   try {
     const transcript = await window.shiweiSpeech.recognize(samples, isCurrent);
     if (!isCurrent()) return;
@@ -634,7 +870,8 @@ async function prepareAudio(blob, isCurrent) {
       return;
     }
     question.value = (prefix + transcript).slice(0, question.maxLength);
-    if (engine === "cloud") status("语音已转成文字，可以修改后提问。");
+    if (activeRoute === "auto") status("语音已转成文字。上传设备照片并确认类别后，即可继续查询这项操作。");
+    else if (engine === "cloud") status("语音已转成文字，可以修改后提问。");
     else offerCloud("语音已转成文字，可以编辑，或结合设备照片继续提问。");
   } catch {
     if (isCurrent()) status("本机语音转写失败。可以试听录音，或直接输入文字。", true);
@@ -849,6 +1086,10 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!activeRoute || pendingQuery || recording || startingMic || audioImport || loadingImages.size) return;
   if (!guide) return status("正在读取资料，请稍后再试。", true);
+  if (activeRoute === "auto") {
+    await runAutoRecognition();
+    return;
+  }
   const photoOnly = event.submitter === identifyPhoto;
   const typed = photoOnly ? "" : question.value.trim();
   if (!photoOnly && isOperationQuestion(typed)) {
@@ -1022,7 +1263,7 @@ get("reset").addEventListener("click", resetForm);
 
 get("remove-audio").addEventListener("click", () => {
   clearAudio();
-  if (engine === "demo" && currentPhoto && !currentPhoto.sample) {
+  if (activeRoute !== "auto" && engine === "demo" && currentPhoto && !currentPhoto.sample) {
     offerPhotoModels("已上传设备照片。可选择在线识别或自训模型。");
   } else {
     status();
@@ -1145,8 +1386,8 @@ function renderDeviceMenu() {
 function showRoute(focusHeading = false) {
   if (!guide) return;
   const hash = location.hash.slice(1);
-  const route = hash === "training" || hash === "ocr" || Object.hasOwn(guide.routes, hash) ? hash : "";
-  const incomingPhoto = photoForRoute?.route === route ? photoForRoute.photo : null;
+  const route = ["training", "ocr", "auto"].includes(hash) || Object.hasOwn(guide.routes, hash) ? hash : "";
+  const incoming = photoForRoute?.route === route ? photoForRoute : null;
   photoForRoute = null;
   if (route !== activeRoute && activeRoute) {
     if (activeRoute === "ocr") window.shiweiImageOCR.reset();
@@ -1154,32 +1395,37 @@ function showRoute(focusHeading = false) {
   }
   activeRoute = route;
   renderModeLabel();
-  const device = guide.routes[route];
+  const automatic = route === "auto";
+  const device = automatic ? autoDevice : guide.routes[route];
   const training = route === "training";
   const ocr = route === "ocr";
   get("device-home").hidden = Boolean(device) || training || ocr;
   get("recognition-view").hidden = !device;
   get("training-view").hidden = !training;
   get("ocr-view").hidden = !ocr;
-  get("settings-button").hidden = ocr;
+  get("settings-button").hidden = ocr || automatic;
   document.title = training ? "识维 · 制作训练集" : ocr ? "识维 · 图片文字识别"
-    : device ? "识维 · " + device.label + "识别" : "识维 · AI 设备助手";
+    : automatic ? "识维 · 智能识别" : device ? "识维 · " + device.label + "识别" : "识维 · AI 设备助手";
   if (device) {
-    get("recognition-title").textContent = device.label + "识别";
+    get("recognition-title").textContent = automatic ? device.label : device.label + "识别";
     get("route-instruction").textContent = device.instruction;
-    get("input-subtitle").textContent = device.label;
+    get("input-subtitle").textContent = automatic ? "五类设备 · 文档检测" : device.label;
     get("printer-guide-start").hidden = route !== "printer";
-    get("photo-hint").textContent = "支持 JPG、PNG 或 WebP 图片";
+    get("photo-hint").textContent = automatic ? "拍下完整设备，或上传图片与截图" : "支持 JPG、PNG 或 WebP 图片";
+    get("context-field").hidden = automatic || engine !== "cloud";
+    get("send-recording-option").hidden = automatic || engine !== "cloud" || !currentAudio;
     updateQuestionField(device);
-    renderOperationChoices("operation-choices", window.shiweiOperations.list(route));
+    renderOperationChoices("operation-choices", automatic ? [] : window.shiweiOperations.list(route));
     get("custom-device-field").hidden = route !== "custom";
     get("examples").hidden = !device.samples.length;
-    get("empty-hint").textContent = device.samples.length
+    get("empty-hint").textContent = automatic ? "上传照片，查看类别建议和下一步操作。"
+      : device.samples.length
       ? "上传设备照片，或先试一下这类设备的示例。"
       : "上传要识别的设备照片。实拍识别可在「模型设置」启用。";
     for (const button of sampleButtons) button.hidden = !device.samples.includes(button.dataset.sample);
-    const example = deviceModels[route]?.example;
+    const example = deviceModels[automatic ? autoExampleRoute : route]?.example;
     get("model-example").hidden = !example;
+    get("model-example-button").textContent = automatic ? "试用遥控器实拍图" : "试识别实拍照片";
     if (example) {
       const credit = get("model-example-credit");
       credit.href = example.source;
@@ -1195,12 +1441,32 @@ function showRoute(focusHeading = false) {
     homeExampleRequested = false;
     if (route === "router") runModelExample();
   }
-  if (incomingPhoto) {
-    if (ocr) window.shiweiImageOCR.loadDevicePhoto(incomingPhoto);
-    else {
+  if (incoming) {
+    if (ocr) {
+      window.shiweiImageOCR.loadDevicePhoto(incoming.photo);
+    } else if (training) {
+      window.shiweiTraining.loadRecognitionPhoto(incoming.photo.file, incoming.trainingTarget);
+    } else if (route === "custom" && !modelFor(route)) {
+      photoChanged(incoming.photo);
+      question.value = incoming.question || "";
+      refreshSubmit();
+      offerPhotoModels("已保留照片与问题。可以导入自定义模型，或设置在线识别。");
+    } else {
       applyEngine("yolo");
-      photoChanged(incomingPhoto);
-      form.requestSubmit(identifyPhoto);
+      photoChanged(incoming.photo);
+      question.value = incoming.question || "";
+      refreshSubmit();
+      if (incoming.reviewed) reviewedPhoto = incoming.photo;
+      const cached = incoming.photo.autoDetection;
+      if (incoming.question && isOperationQuestion(question.value.trim())) {
+        form.requestSubmit(ask);
+      } else if (!incoming.reviewed && cached?.route === route && cached.detections &&
+          cached.model === modelFor(route) && cached.threshold === Number(thresholdFor(route))) {
+        showYoloResult(cached.detections, cached.model);
+        status("已载入智能识别结果，可以继续用文字或语音查询操作。");
+      } else {
+        form.requestSubmit(identifyPhoto);
+      }
     }
   }
 }
@@ -1214,10 +1480,11 @@ get("home-example-button").addEventListener("click", () => {
 
 function runModelExample() {
   if (pendingQuery || recording || startingMic || audioImport || loadingImages.size) return;
-  const model = deviceModels[activeRoute];
+  const automatic = activeRoute === "auto";
+  const model = deviceModels[automatic ? autoExampleRoute : activeRoute];
   if (!model?.example) return;
-  applyEngine("yolo");
-  photoChanged({ data: model.example.data, modelExample: true });
+  if (!automatic) applyEngine("yolo");
+  photoChanged({ data: model.example.data, modelExample: !automatic });
   form.requestSubmit(identifyPhoto);
 }
 
@@ -1236,6 +1503,12 @@ function applyEngine(mode) {
 
 function updateQuestionField(device) {
   if (!device) return;
+  if (activeRoute === "auto") {
+    get("question-label").textContent = "想完成的操作";
+    get("question-note").textContent = "选填 · 支持语音";
+    question.placeholder = "例如：" + autoDevice.question;
+    return;
+  }
   const custom = activeRoute === "custom";
   get("question-label").textContent = custom && engine === "yolo" ? "语音转写" : "你的问题";
   get("question-note").textContent = custom ? "选填" : activeRoute === "remote" ? "可结合实拍按键查询" : "操作问题可直接问";
@@ -1245,6 +1518,7 @@ function updateQuestionField(device) {
 function renderModeLabel() {
   get("mode-label").textContent = activeRoute === "training" ? "训练集标注"
     : activeRoute === "ocr" ? "本地 OCR"
+    : activeRoute === "auto" ? "本地智能识别"
     : { demo: "本地示例", cloud: "通义千问", yolo: "自训模型" }[engine];
 }
 

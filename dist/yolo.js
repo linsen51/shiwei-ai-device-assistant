@@ -5,6 +5,7 @@ window.shiweiYolo = (() => {
   const colors = ["#47e0ff", "#ffca55", "#eb8cff"];
   const { runtime, readBundledModel } = window.shiweiOnnx;
   let categorySession;
+  let categoryRequests = Promise.resolve();
   let activeModel;
   let ongoing = Promise.resolve();
 
@@ -67,22 +68,27 @@ window.shiweiYolo = (() => {
     return image;
   }
 
-  async function identifyCategory(source, photoUrl) {
-    const ort = await runtime();
-    categorySession ??= modelBytes(source)
-      .then(bytes => ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] }))
-      .catch(error => { categorySession = null; throw error; });
-    const session = await categorySession;
-    const image = await readPhoto(photoUrl);
-    const { pixels } = preprocess(image, source.size, photoWithoutDarkFrame(image));
-    const output = await run(ort, session, pixels, source.size);
-    if (output.dims.length !== 2 || output.dims[0] !== 1 || output.dims[1] !== source.classes.length) {
-      throw new Error("设备类别模型的输出无法读取。");
-    }
-    const ranked = source.classes.map((route, index) => ({ route, score: output.data[index] }));
-    ranked.sort((a, b) => b.score - a.score);
-    return { ...ranked[0], lead: ranked[0].score - ranked[1].score,
-      documentScore: ranked.find(item => item.route === "document")?.score || 0 };
+  function identifyCategory(source, photoUrl) {
+    const attempt = categoryRequests.then(async () => {
+      const ort = await runtime();
+      categorySession ??= modelBytes(source)
+        .then(bytes => ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] }))
+        .catch(error => { categorySession = null; throw error; });
+      const session = await categorySession;
+      const image = await readPhoto(photoUrl);
+      const { pixels } = preprocess(image, source.size, photoWithoutDarkFrame(image));
+      const output = await run(ort, session, pixels, source.size);
+      if (output.dims.length !== 2 || output.dims[0] !== 1 || output.dims[1] !== source.classes.length ||
+          !output.data.every(score => Number.isFinite(score) && score >= 0 && score <= 1)) {
+        throw new Error("设备类别模型的输出无法读取。");
+      }
+      const ranked = source.classes.map((route, index) => ({ route, score: output.data[index] }));
+      ranked.sort((a, b) => b.score - a.score);
+      return { ...ranked[0], lead: ranked[0].score - ranked[1].score, ranked,
+        documentScore: ranked.find(item => item.route === "document")?.score || 0 };
+    });
+    categoryRequests = attempt.catch(() => {});
+    return attempt;
   }
 
   function photoWithoutDarkFrame(image) {

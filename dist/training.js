@@ -215,12 +215,27 @@
         renderBoxes();
         setStatus("");
         if (example) canvas.focus();
+        return true;
       } finally {
         bitmap.close();
       }
     } catch {
       if (turn === revision) setStatus("无法读取这张照片，请尝试 JPG 或 PNG。", true);
     }
+  }
+
+  async function loadRecognitionPhoto(file, preferredRoute) {
+    if (!file || picker.disabled) return;
+    if (photo && !photo.practice && (boxes.length || drag || keyboardStart)) {
+      setStatus("请先加入当前样本或撤销标注，再打开识别页的照片。", true);
+      return;
+    }
+    if (Object.hasOwn(targets, preferredRoute) && target.value !== preferredRoute) {
+      target.value = preferredRoute;
+      target.dispatchEvent(new Event("change"));
+    }
+    picker.value = "";
+    if (await openPhoto(file)) setStatus("已载入智能识别中的照片。请核对训练目标，再画框加入样本。");
   }
 
   picker.addEventListener("change", () => {
@@ -427,4 +442,5 @@
     setStatus("已导出 " + queue.length + " 张样本。");
   });
   renderQueue();
+  window.shiweiTraining = { loadRecognitionPhoto };
 })();

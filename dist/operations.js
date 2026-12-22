@@ -4,6 +4,22 @@ window.shiweiOperations = (() => {
   let catalog;
   let models;
   const unsupported = new Map();
+  const panelMessages = {
+    printer: [
+      { topic: "paper", pattern: /LOADPAPER|OUTOFPAPER|NOPAPER|PAPEREMPTY|缺纸|请装纸|装入纸张/ },
+      { topic: "jam", pattern: /PAPERJAM|卡纸/ },
+      { topic: "offline", pattern: /^(?:PRINTER)?OFFLINE$|打印机脱机|已脱机/ },
+    ],
+    washer: [
+      { topic: "inlet", pattern: /^(?:ERROR|CODE)?4[CE](?:ERROR)?$|^(?:故障|错误|代码)4[CE]$/ },
+    ],
+    router: [
+      { topic: "wan", pattern: /NOINTERNET|INTERNETDISCONNECTED|未连接互联网|网络未连接|无网络连接/ },
+    ],
+    monitor: [
+      { topic: "signal", pattern: /NOSIGNAL|NOINPUTSIGNAL|CHECKSIGNALCABLE|无信号|检查信号线/ },
+    ],
+  };
 
   function initialize(operations, trainedModels) {
     catalog = operations;
@@ -19,6 +35,48 @@ window.shiweiOperations = (() => {
       .replace(/\d{3,4}\s*[x×乘*]\s*\d{3,4}/g, "分辨率")
       .replace(/四c/g, "4c").replace(/四e/g, "4e")
       .replace(/[^a-z0-9\u3400-\u9fff]/g, "");
+  }
+
+  function isPanelQuestion(route, question) {
+    if (!panelMessages[route]) return false;
+    const text = normalize(question);
+    if (unsupported.get("all")?.test(text) || unsupported.get(route)?.test(text)) return false;
+    return /(?:这个|这条|上面|图中|图片|照片|面板|屏幕|显示|提示|报错|错误码|故障码|代码).{0,24}(?:什么意思|啥意思|什么问题|什么原因|怎么办|怎么回事|怎么处理|怎么解决|是什么|含义)/.test(text)
+      || /^(?:这是什么|什么意思|啥意思|这个报错|这个代码)/.test(text);
+  }
+
+  function panelEvidence(route, lines) {
+    const rules = panelMessages[route] || [];
+    const matches = new Map();
+    const normalizeMessage = text => text.normalize("NFKC").toUpperCase().replace(/[^A-Z0-9\u3400-\u9fff]/g, "");
+    const close = (first, second) => {
+      const a = first.box, b = second.box;
+      const height = Math.max(a[3] - a[1], b[3] - b[1]);
+      const sameRow = Math.abs(a[1] + a[3] - b[1] - b[3]) <= height * 1.4;
+      const horizontalGap = Math.max(0, b[0] - a[2], a[0] - b[2]);
+      const verticalGap = Math.max(0, b[1] - a[3], a[1] - b[3]);
+      const commonWidth = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+      return (sameRow && horizontalGap <= .10) || (commonWidth > 0 && verticalGap <= height);
+    };
+    const consider = evidence => {
+      const text = evidence.map(line => normalizeMessage(line.text)).join("");
+      const confidence = Math.min(...evidence.map(line => line.confidence));
+      for (const rule of rules) {
+        if (!rule.pattern.test(text)) continue;
+        const previous = matches.get(rule.topic);
+        if (!previous || confidence > previous.confidence ||
+            (confidence === previous.confidence && evidence.length < previous.lines.length)) {
+          matches.set(rule.topic, { topic: rule.topic, lines: evidence, confidence });
+        }
+      }
+    };
+    for (const [index, line] of lines.entries()) {
+      if (!(line.confidence >= .78)) continue;
+      consider([line]);
+      const next = lines[index + 1];
+      if (next?.confidence >= .78 && close(line, next)) consider([line, next]);
+    }
+    return [...matches.values()];
   }
 
   function modelPrediction(model, text) {
@@ -145,5 +203,5 @@ window.shiweiOperations = (() => {
     };
   }
 
-  return { initialize, answer, list, predict, readDelay };
+  return { initialize, answer, list, predict, readDelay, isPanelQuestion, panelEvidence };
 })();

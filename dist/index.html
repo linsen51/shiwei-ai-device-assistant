@@ -36,9 +36,17 @@
     <section id="device-home" aria-labelledby="home-title">
       <div class="intro home-intro">
         <h1 id="home-title" tabindex="-1">选择识别功能</h1>
-        <p>上传照片识别设备、查询操作方法，或提取图片里的文字。常见操作和普通话转写可以离线使用。</p>
+        <p>拍照识别设备，用文字或普通话询问操作方法，也可以提取图片中的文字。</p>
       </div>
       <div class="home-shortcuts">
+        <section class="home-example home-auto" aria-labelledby="home-auto-title">
+          <div class="auto-shortcut-art" aria-hidden="true"><span></span></div>
+          <div class="home-example-copy">
+            <h2 id="home-auto-title">智能识别</h2>
+            <p>上传照片，自动判断设备类别并进入操作助手。</p>
+          </div>
+          <a class="primary-button" href="#auto" id="home-auto-button">拍照识别</a>
+        </section>
         <section class="home-example home-ocr" aria-labelledby="home-ocr-title">
           <div class="ocr-shortcut-art" aria-hidden="true"><span>中</span><small>Aa</small></div>
           <div class="home-example-copy">
@@ -181,6 +189,7 @@
               <button class="secondary-button" id="device-review-ocr" type="button" hidden>转到图片文字识别</button>
               <button class="primary-button" id="device-review-replace" type="button" hidden>换一张设备照片</button>
             </div>
+            <div class="auto-route-actions" id="auto-route-actions" hidden></div>
             <div class="result-actions" id="result-actions" hidden>
               <button class="secondary-button" id="result-photo" type="button">补图并识别</button>
               <p>保留原照片和问题，补拍后重新识别。</p>
